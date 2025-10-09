@@ -61,7 +61,13 @@ class Student:
         # Separate courses into high-value (popular) and low-value based on historic prices
         course_prices = []
         for course in courses:
-            historic_price = price_map.get(course.name, 1000)  # Default price if not in historic data
+            historic_data_entry = price_map.get(course.name, 1000)  # Default price if not in historic data
+            # Extract the price from the historic data (handle both dict and numeric formats)
+            if isinstance(historic_data_entry, dict):
+                # If it's a dict with R1_Price and R2_Price, use R1_Price (first round price)
+                historic_price = historic_data_entry.get("R1_Price", 1000)
+            else:
+                historic_price = historic_data_entry
             course_prices.append((course.name, historic_price))
         
         # Sort by price to identify high-value vs low-value courses
@@ -73,12 +79,13 @@ class Student:
         high_value_courses = course_prices[:high_value_count]
         low_value_courses = course_prices[high_value_count:]
         
-        # Determine how many courses this student will bid on (4-7 courses)
-        num_courses_to_bid = random.randint(4, min(7, total_courses))
+        # Determine how many courses this student will have valuations for (7-12 courses)
+        # This ensures students have backup courses for Round 2 if they win courses in Round 1
+        num_courses_to_value = random.randint(7, min(12, total_courses))
         
-        # Select 2-4 high-value courses and fill remainder with low-value courses
-        num_high_value = random.randint(2, min(4, len(high_value_courses), num_courses_to_bid))
-        num_low_value = num_courses_to_bid - num_high_value
+        # Select 3-6 high-value courses and fill remainder with low-value courses
+        num_high_value = random.randint(3, min(6, len(high_value_courses), num_courses_to_value))
+        num_low_value = num_courses_to_value - num_high_value
         
         # Randomly select the specific courses
         selected_high_value = random.sample(high_value_courses, num_high_value) if high_value_courses else []

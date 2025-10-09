@@ -2,7 +2,7 @@
 import pandas as pd
 
 #  Import source modules
-from src import data_structures, strategies, auction
+from src import data_structures, strategies, auction, tournament
 
 # Define the main function
 def main():
@@ -95,6 +95,24 @@ def main():
     student_results, course_results = sim.output_numerical_results()
     print(pd.DataFrame(student_results).head(25))
     print(pd.DataFrame(course_results).head(25))
+
+    # Run a full tournament
+    strategy_pool = {
+        'value_bid': strategies.value_bid,
+        'proportional_bid': strategies.proportional_bid,
+        'random_bid': strategies.random_bid,
+    }
+
+    tournament_run = tournament.Tournament(
+        courses=courses,
+        historical_prices=historical_prices,
+        strategy_pool=strategy_pool,
+        num_simulations=500,  # Number of simulations per matchup
+        num_opponents=300      # Number of students per simulation
+    )
+
+    tournament_results = tournament_run.run_round_robin('proportional_bid')
+    print(tournament_results.head(25))
 
 
 # Execute the main function

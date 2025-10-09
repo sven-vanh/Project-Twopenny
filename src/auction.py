@@ -93,6 +93,7 @@ class Simulation:
                 'student_id': student.student_id,
                 'points_remaining': student.points,
                 'courses_won': len(student.courses_won),
+                'courses_valued': len(student.valuations),
                 'total_valuation': total_valuation
             })
 
